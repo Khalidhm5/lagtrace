@@ -1,0 +1,45 @@
+{
+  "uid": "lagtrace",
+  "title": "LagTrace",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-5m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Likely cause of lag",
+      "type": "table",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "lagtrace_likely_cause", "instant": true, "format": "table" }],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true, "Value": true, "__name__": true, "instance": true, "job": true },
+            "indexByName": { "device": 0, "cause": 1 },
+            "renameByName": { "device": "Computer", "cause": "Likely cause" }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Time to reach the router",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 7, "w": 12, "h": 11 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "lagtrace_router_latency_seconds", "legendFormat": "{{device}}" }]
+    },
+    {
+      "id": 3,
+      "title": "Time to reach the internet",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 7, "w": 12, "h": 11 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "lagtrace_internet_latency_seconds", "legendFormat": "{{device}}" }]
+    }
+  ]
+}

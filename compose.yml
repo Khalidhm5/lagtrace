@@ -1,0 +1,39 @@
+# Demo with three made-up computers: docker compose up --build
+# Then open http://localhost:8080
+#
+# To also get Prometheus and Grafana: docker compose --profile grafana up --build
+# Then open http://localhost:3000/d/lagtrace
+#
+# All ports are only reachable from this computer.
+services:
+  server:
+    build: .
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:8080:8080"]
+
+  pretend-computers:
+    image: python:3.14-alpine
+    command: python -u /demo_home.py server 9000
+    volumes: ["./tools/demo_home.py:/demo_home.py:ro"]
+    init: true
+    depends_on: [server]
+
+  prometheus:
+    profiles: [grafana]
+    image: prom/prometheus:v3.17.0
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [server]
+
+  grafana:
+    profiles: [grafana]
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"      # view without logging in
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./deploy/grafana/datasource.yml:/etc/grafana/provisioning/datasources/lagtrace.yml:ro
+      - ./deploy/grafana/provisioning.yml:/etc/grafana/provisioning/dashboards/lagtrace.yml:ro
+      - ./deploy/grafana/lagtrace.json:/etc/lagtrace-dashboards/lagtrace.json:ro
+    depends_on: [prometheus]

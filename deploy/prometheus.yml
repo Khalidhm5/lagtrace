@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 2s
+scrape_configs:
+  - job_name: lagtrace
+    static_configs:
+      - targets: ["server:8080"]
